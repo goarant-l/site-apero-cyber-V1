@@ -109,13 +109,13 @@ try {
 
     // 4. Hachage du mot de passe et chiffrement des données personnelles
     $authData = hasher_mdp($mdp, $pepper);
-    $sel = $authData['sel'];
-    $hashMdp          = $authData['hash'];
-    $mailChiffre      = chiffrer_donnee($mail, $encryptionKey);
+    $salt = $authData['sel'];
+    $hashMdp = $authData['hash'];
+    $mailChiffre = chiffrer_donnee($mail, $encryptionKey);
     $telephoneChiffre = chiffrer_donnee($telephone, $encryptionKey);
-    $rueChiffree      = chiffrer_donnee($rue, $encryptionKey);
+    $rueChiffree = chiffrer_donnee($rue, $encryptionKey);
     $codePostalChiffre = chiffrer_donnee($codePostal, $encryptionKey);
-    $villeChiffre    = chiffrer_donnee($ville, $encryptionKey);
+    $villeChiffre = chiffrer_donnee($ville, $encryptionKey);
 
     $pdo->beginTransaction();
 
@@ -130,7 +130,8 @@ try {
         'pseudo'    => $pseudo,
         'mdp'       => $hashMdp,
         'mail'      => $mailChiffre,
-        'telephone' => $telephoneChiffre
+        'telephone' => $telephoneChiffre,
+        'sel'       => $salt
     ]);
     $idClient = (int) $pdo->lastInsertId();
 
