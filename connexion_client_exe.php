@@ -41,7 +41,10 @@ try {
     $client = $stmt->fetch(PDO::FETCH_ASSOC);
 
 //Vérification du mot de passe haché avec verifier_mdp()
-if ($client === false || !verifier_mdp($mdp, $client['mdp'])) {
+if (
+    $client === false || 
+    empty($client['sel']) ||
+    !verifier_mdp($mdp, $client['sel'], $client['mdp'], $pepper)) {
     $message = "Identifiant ou mot de passe incorrect.";
     header("location:index.php?page=connexion_client&erreur=" . urlencode($message));
     exit();
