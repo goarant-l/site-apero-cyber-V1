@@ -6,12 +6,22 @@ require_once __DIR__ . '/vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
 $dotenv->load();
 
+$pepper = $_ENV['PEPPER'] ?? $_SERVER['PEPPER'] ?? (getenv('PEPPER') ?: '');
+$salt = bin2hex(random_bytes(16));
+$prepared = hash_hmac('sha256', $salt . $password, $pepper);
+$hash = password_hash($prepared, PASSWORD_ARGON2ID );
+
 // Chargement des variables d'environnement
 // $hashKey = getenv('HASH_KEY');
 // $encryptionKey = getenv('ENCRYPTION_KEY');
 
 $hashKey = $_ENV['HASH_KEY'] ?? $_SERVER['HASH_KEY'] ?? (getenv('HASH_KEY') ?: '');
 $encryptionKey = $_ENV['ENCRYPTION_KEY'] ?? $_SERVER['ENCRYPTION_KEY'] ?? (getenv('ENCRYPTION_KEY') ?: '');
+
+function verifier($password, $salt, $hash, $pepper) {
+    $prepared = hash_hmac('sha256', $salt . $password, $pepper);
+    return password_verify($prepared, $hash);
+}
 
 function hasher_mdp (string $mdp): string {
 	return password_hash($mdp, PASSWORD_DEFAULT);
