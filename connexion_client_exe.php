@@ -17,12 +17,21 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 //Assainissement et validation côté serveur
 $pseudo = trim($pseudo);
+$ipClient = $_SERVER['REMOTE_ADDR'] ?? 'IP inconnue';
+// TODO: Ajouter une vérification de l adresse IP pour limiter les tentatives de connexion depuis la même IP (anti-brute force)
 
 if ($pseudo === '' || $mdp === '') {
-    $message = "Veuillez saisir votre identifiant et votre mot de passe.";
-    header("Location: index.php?page=connexion_client&erreur=" . urlencode($message));
+    error_log("[AUTH_CLIENT] [WARN] Champs manquants lors d'une tentative de connexion. - IP={$ipClient}");
+    header("Location: index.php?page=connexion_client&erreur=" . urlencode("Veuillez saisir votre identifiant et votre mot de passe."));
     exit();
 }
+
+
+// if ($pseudo === '' || $mdp === '') {
+//     $message = "Veuillez saisir votre identifiant et votre mot de passe.";
+//     header("Location: index.php?page=connexion_client&erreur=" . urlencode($message));
+//     exit();
+// }
 
 if (mb_strlen($pseudo) > 32) {
     $message = "Identifiant ou mot de passe incorrect.";
