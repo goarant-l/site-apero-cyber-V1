@@ -16,7 +16,7 @@ function verifier($mdp, $salt, $hash, $pepper) {
     return password_verify($prepared, $hash);
 }
 
-function hasher_mdp (string $mdp, string $pepper): string {
+function hasher_mdp (string $mdp, string $pepper): array {
     $salt = bin2hex(random_bytes(16));
     $prepared = hash_hmac('sha256', $salt . $mdp, $pepper);
     $hash = password_hash($prepared, PASSWORD_ARGON2ID );
