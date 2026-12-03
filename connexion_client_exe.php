@@ -35,13 +35,16 @@ try {
 
 // Requête préparée pour éviter les injections SQL
 // Récupération du client uniquement par pseudo
-    $requeteSQL = "SELECT pseudo, mdp, nom, prenom FROM client WHERE pseudo = :pseudo";
+    $requeteSQL = "SELECT pseudo, mdp, sel, nom, prenom FROM client WHERE pseudo = :pseudo";
     $stmt = $pdo->prepare($requeteSQL);
     $stmt->execute(['pseudo' => $pseudo]);
     $client = $stmt->fetch(PDO::FETCH_ASSOC);
 
 //Vérification du mot de passe haché avec verifier_mdp()
-if ($client === false || !verifier_mdp($mdp, $client['mdp'])) {
+if (
+    $client === false || 
+    empty($client['sel']) ||
+    !verifier_mdp($mdp, $client['sel'], $client['mdp'], $pepper)) {
     $message = "Identifiant ou mot de passe incorrect.";
     header("location:index.php?page=connexion_client&erreur=" . urlencode($message));
     exit();
