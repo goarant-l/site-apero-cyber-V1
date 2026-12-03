@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/vendor/autoload.php';
-// require_once __DIR__ . '/gestion_secrets.php';
-// require_once __DIR__ . '/info.BDD.php';
+require "./info.BDD.php";
+require_once "./gestion_secrets.php";
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header("Location: index.php?page=inscription_client");
@@ -56,10 +56,6 @@ function redirigerErreur(string $message): void {
     exit();
 }
 
-require "./info.BDD.php";
-require_once "./gestion_secrets.php";
-
-
 // Hacher le mot de passe avant l'insertion
 // $hashMdp = hasher_mdp($mdp);
 
@@ -112,19 +108,21 @@ try {
     }
 
     // 4. Hachage du mot de passe et chiffrement des données personnelles
-    $hashMdp          = hasher_mdp($mdp);
-    $mailChiffre      = chiffrer_donnee($mail, $encryptionKey);
+    $authData = hasher_mdp($mdp, $pepper);
+    $salt = $authData['sel'];
+    $hashMdp = $authData['hash'];
+    $mailChiffre = chiffrer_donnee($mail, $encryptionKey);
     $telephoneChiffre = chiffrer_donnee($telephone, $encryptionKey);
-    $rueChiffree      = chiffrer_donnee($rue, $encryptionKey);
+    $rueChiffree = chiffrer_donnee($rue, $encryptionKey);
     $codePostalChiffre = chiffrer_donnee($codePostal, $encryptionKey);
-    $villeChiffre    = chiffrer_donnee($ville, $encryptionKey);
+    $villeChiffre = chiffrer_donnee($ville, $encryptionKey);
 
     $pdo->beginTransaction();
 
     // 5. Insertion dans client
     $insertClient = $pdo->prepare("
-        INSERT INTO client (nom, prenom, pseudo, mdp, mail, telephone)
-        VALUES (:nom, :prenom, :pseudo, :mdp, :mail, :telephone)
+        INSERT INTO client (nom, prenom, pseudo, mdp, mail, telephone, sel)
+        VALUES (:nom, :prenom, :pseudo, :mdp, :mail, :telephone, :sel)
     ");
     $insertClient->execute([
         'nom'       => $nom,
@@ -132,7 +130,8 @@ try {
         'pseudo'    => $pseudo,
         'mdp'       => $hashMdp,
         'mail'      => $mailChiffre,
-        'telephone' => $telephoneChiffre
+        'telephone' => $telephoneChiffre,
+        'sel'       => $salt
     ]);
     $idClient = (int) $pdo->lastInsertId();
 
