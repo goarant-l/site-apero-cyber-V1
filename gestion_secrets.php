@@ -11,11 +11,6 @@ $hashKey = $_ENV['HASH_KEY'] ?? $_SERVER['HASH_KEY'] ?? (getenv('HASH_KEY') ?: '
 $encryptionKey = $_ENV['ENCRYPTION_KEY'] ?? $_SERVER['ENCRYPTION_KEY'] ?? (getenv('ENCRYPTION_KEY') ?: '');
 $pepper = $_ENV['PEPPER'] ?? $_SERVER['PEPPER'] ?? (getenv('PEPPER') ?: '');
 
-function verifier($mdp, $salt, $hash, $pepper) {
-    $prepared = hash_hmac('sha256', $salt . $mdp, $pepper);
-    return password_verify($prepared, $hash);
-}
-
 function hasher_mdp (string $mdp, string $pepper): array {
     $salt = bin2hex(random_bytes(16));
     $prepared = hash_hmac('sha256', $salt . $mdp, $pepper);
