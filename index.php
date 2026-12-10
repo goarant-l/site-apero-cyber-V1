@@ -26,19 +26,16 @@ $pages_autorisees = [
    'mentions_legales'    
 ];
 
-$page = isset($_GET['page']) && in_array($_GET['page'], $pages_autorisees)
-    ? $_GET['page']
-    : 'accueil';
-
+$page = $_GET['page'] ?? 'accueil';
 $fichier = $page . '.php';
 
-include('./header.php');
-
-if (file_exists($fichier)) {
+if (in_array($page, $pages_autorisees) && file_exists($fichier)) {
+    include('./header.php');
     include($fichier);
+    include('./footer.php');
 } else {
-    include('./accueil.php');
+    include('404.php');
+    exit();
 }
 
-include('./footer.php');
 ?>
